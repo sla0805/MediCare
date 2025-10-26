@@ -1,0 +1,40 @@
+﻿@{
+    ViewBag.Title = "Create Doctor Account";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg p-4" style="max-width: 600px; margin: auto;">
+        <h2 class="text-center mb-4">Create Doctor Account</h2>
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+
+        <form asp-action="CreateDoctorAccount" method="post">
+            <div class="mb-3">
+                <label>Username</label>
+                <input type="text" name="Username" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label>Email</label>
+                <input type="email" name="Email" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label>Phone</label>
+                <input type="text" name="Phone" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label>Password</label>
+                <input type="password" name="Password" class="form-control" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Create Account</button>
+            <a asp-action="DoctorList" class="btn btn-secondary w-100 mt-2">Back to Dashboard</a>
+        </form>
+    </div>
+</div>

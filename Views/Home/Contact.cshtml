@@ -1,0 +1,130 @@
+﻿@{
+    ViewData["Title"] = "Contact Us";
+}
+
+<style>
+    /* Custom Green Colors */
+    :root {
+        --dark-green: #1b4332;
+        --primary-alt: #2d6a4f; /* Your existing btn-primary color */
+        --light-background: #e6f0ea;
+        --text-color-dark: #333333;
+    }
+
+    /* General Text & Background Overrides */
+    body {
+        background-color: var(--light-background);
+        color: var(--text-color-dark);
+    }
+
+    /* Ensure headings/specific text uses the dark green */
+    .text-dark-green {
+        color: var(--dark-green) !important;
+    }
+
+    /* Re-defining the primary color for the contact page design */
+    .text-primary-alt {
+        color: var(--primary-alt) !important;
+    }
+
+    /* Card and Contact Detail Styling */
+    .card {
+        border-radius: 15px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        background-color: #fff;
+    }
+
+    /* Icon colors for contact details */
+    .contact-info-icon {
+        color: var(--primary-alt);
+        font-size: 1.5rem; /* Make the icons a little larger for visual impact */
+        margin-right: 15px;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+        .contact-item:last-child {
+            border-bottom: none;
+        }
+
+    /* Custom Alert/Service Status Styling */
+    .alert-24-7 {
+        color: #fff;
+        background-color: var(--dark-green);
+        border-color: var(--dark-green);
+        text-align: center;
+    }
+
+    /* Map Styling */
+    .map-container {
+        overflow: hidden;
+        border: 3px solid var(--primary-alt); /* Frame the map with the theme color */
+        border-radius: 15px;
+    }
+</style>
+<div class="container py-5">
+    <h1 class="text-center display-4 mb-5 text-dark-green fw-bold">Contact Us</h1>
+
+    <div class="alert alert-24-7 py-3 mb-5 shadow-sm" role="alert">
+        <h4 class="alert-heading fw-bold mb-0"><i class="bi bi-clock-fill me-2"></i> WE ARE AVAILABLE 24/7.</h4>
+        <p class="mb-0">Your physical and mental well-being is our priority, anytime.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card p-4 shadow-lg border-0 mb-5">
+                <h3 class="mb-4 fw-bold text-primary-alt text-center">How to Reach Us</h3>
+
+                <div class="contact-item">
+                    <i class="bi bi-telephone-fill contact-info-icon"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">24/7 Phone Support</h5>
+                        <p class="text-secondary mb-0">For immediate assistance, please call:</p>
+                        <p class="mb-0 fs-5 text-dark-green"><strong>+66 123 456 789</strong></p>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <i class="bi bi-envelope-fill contact-info-icon"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">General Inquiries</h5>
+                        <p class="text-secondary mb-0">For non-urgent questions and information:</p>
+                        <p class="mb-0 fs-5 text-dark-green"><strong>support@medicare.com</strong></p>
+                    </div>
+                </div>
+
+                <div class="contact-item">
+                    <i class="bi bi-geo-alt-fill contact-info-icon"></i>
+                    <div>
+                        <h5 class="fw-bold mb-0">Our Location</h5>
+                        <p class="text-secondary mb-0">You can find us at our office address:</p>
+                        <p class="mb-0 fs-5 text-dark-green"><strong>123 Business Avenue, Bangkok, Thailand</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-5">
+
+    <div class="row">
+        <div class="col-12">
+            <h3 class="mb-4 fw-bold text-dark-green text-center">Visit Our Location</h3>
+            <div class="map-container shadow-lg border rounded-3">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d387551.0093844616!2d100.2831445778844!3d13.754320490729738!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x30e20e1719c8491d%3A0x6769e5d447d216f!2sBangkok%2C%20Thailand!5e0!3m2!1sen!2sth!4v1689710321234!5m2!1sen!2sth"
+                        width="100%"
+                        height="400"
+                        style="border:0;"
+                        allowfullscreen=""
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,176 @@
+﻿@model List<MediCare.Models.Appointment>
+
+@{
+    ViewData["Title"] = "My Patient Appointments";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+    body {
+        background: #e8f5e9;
+    }
+
+    .container-appointments {
+        max-width: 1000px;
+        margin: 20px auto;
+    }
+
+    /* Inline horizontal search form */
+    .search-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+        align-items: center;
+        justify-content: flex-start;
+    }
+
+    .search-form .form-control,
+    .search-form .form-select {
+        min-width: 160px;
+        height: 38px;
+        font-size: 0.85rem;
+    }
+
+    .btn-search {
+        background: #1b4332;
+        color: #fff;
+        height: 38px;
+        border: none;
+        border-radius: 5px; /* Rounded edges */
+        padding: 0 15px;
+        transition: background 0.3s;
+    }
+
+        .btn-search:hover {
+            background: #0d221a; /* darker green on hover */
+        }
+
+
+    /* Table with floating row cards */
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 12px; /* vertical spacing between rows */
+    }
+
+    thead th {
+        background: #1b4332;
+        color: #fff;
+        padding: 10px 12px;
+        border-radius: 8px;
+        text-align: left;
+    }
+
+    tbody tr {
+        background: #ffffffcc;
+        backdrop-filter: blur(4px);
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    tbody tr:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    }
+
+    tbody td {
+        padding: 12px;
+        vertical-align: middle;
+        font-size: 0.9rem;
+    }
+
+    .btn-details {
+        font-size: 0.85rem;
+        padding: 4px 10px;
+    }
+</style>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="container container-appointments">
+    <h3 class="text-center mb-4">My Patient Appointments</h3>
+
+    <!-- Horizontal Search Form -->
+    <form method="get" class="row g-2 mb-3 align-items-center">
+    <div class="col-auto">
+        <input type="text" name="searchName" placeholder="Patient Name" value="@ViewBag.SearchName" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <select name="searchLocation" class="form-select">
+            <option value="">All Locations</option>
+            @foreach (var loc in ViewBag.LocationList as List<string>)
+            {
+                <option value="@loc" selected="@(ViewBag.SearchLocation == loc)"> @loc</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="searchStatus" class="form-select">
+            <option value="">All Status</option>
+            @foreach (var status in ViewBag.StatusList as List<string>)
+            {
+                <option value="@status" selected="@(ViewBag.SearchStatus == status)">@status</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <input type="date" name="searchDate" value="@ViewBag.SearchDate" class="form-control" />
+    </div>
+    <div class="col-auto">
+            <button type="submit" class="btn-search">Search</button>
+        <a href="@Url.Action("PatientAppointments","Doctors")" class="btn btn-secondary">Clear</a>
+    </div>
+    </form>
+    <!-- Table -->
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center text-muted mt-4">
+            <p>No appointments found.</p>
+        </div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach(var app in Model)
+                {
+                    <tr>
+                        <td>@app.Patient.Fullname</td>
+                        <td>@app.Appointmentdate.ToString("yyyy-MM-dd")</td>
+                        <td>@app.Appointmenttime</td>
+                        <td>@app.Location</td>
+                        <td>@app.Status</td>
+                        <td>
+                            <a asp-action="AppointmentDetails" asp-route-id="@app.Appointmentid" class="btn btn-primary btn-details">
+                                <i class="bi bi-eye"></i> Details
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    <a asp-action="Index" asp-controller="Doctors" class="btn btn-secondary btn-back">
+        <i class="bi bi-arrow-left-circle me-1"></i> Back to Dashboard
+    </a>
+</div>

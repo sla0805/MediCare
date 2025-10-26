@@ -1,0 +1,137 @@
+﻿@model MediCare.Models.Doctor
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<style>
+    body {
+        background: #f0f2f5;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .card {
+        background: #ffffffcc;
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 30px;
+        max-width: 700px;
+        margin: 50px auto;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .form-floating > label {
+        color: #495057;
+    }
+
+    .form-floating input, .form-floating textarea, .form-floating select {
+        border-radius: 10px;
+        padding: 1.5rem 1rem 0.5rem 1rem;
+    }
+
+    button.btn-primary {
+        background: linear-gradient(to right, #4e73df, #1cc88a);
+        border: none;
+        border-radius: 10px;
+    }
+
+    button.btn-secondary {
+        border-radius: 10px;
+    }
+
+    .alert {
+        border-radius: 10px;
+    }
+</style>
+
+<div class="card shadow-lg">
+    <h2 class="text-center mb-4">Doctor Profile</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <form asp-action="Profile" asp-controller="Doctors" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="form-floating mb-3">
+            <input asp-for="Fullname" class="form-control" placeholder="Full Name" required />
+            <label asp-for="Fullname">Full Name</label>
+            <span asp-validation-for="Fullname" class="text-danger"></span>
+        </div>
+
+        <div class="form-floating mb-3">
+            <textarea asp-for="Briefprofile" class="form-control" placeholder="Brief Profile" rows="3" maxlength="500" required></textarea>
+            <label asp-for="Briefprofile">Brief Profile</label>
+            <span asp-validation-for="Briefprofile" class="text-danger"></span>
+        </div>
+
+        <div class="form-floating mb-3">
+            <select asp-for="Specialty" class="form-select" required>
+                <option>Cardiology</option>
+                <option>Dermatology</option>
+                <option>ENT</option>
+                <option>General Medicine</option>
+                <option>Neurology</option>
+                <option>OB/GYN</option>
+                <option>Oncology</option>
+                <option>Orthopedics</option>
+                <option>Pediatrics</option>
+                <option>Physiotherapy</option>
+                <option>Psychiatry</option>
+                <option>Radiology/Imaging</option>
+
+            </select>
+            <label asp-for="Specialty">Specialty</label>
+            <span asp-validation-for="Specialty" class="text-danger"></span>
+        </div>
+
+        <div class="form-floating mb-3">
+            <input asp-for="Contactnumber" class="form-control" placeholder="Contact" required />
+            <label asp-for="Contactnumber">Contact</label>
+            <span asp-validation-for="Contactnumber" class="text-danger"></span>
+        </div>
+
+        <div class="form-floating mb-3">
+            <select asp-for="Location" class="form-select" required>
+                <option>Main Center</option>
+                <option>Clinic A</option>
+                <option>Clinic B</option>
+                <option>Center 1</option>
+                <option>Center 2</option>
+            </select>
+            <label asp-for="Location">Location</label>
+            <span asp-validation-for="Location" class="text-danger"></span>
+        </div>
+
+        <div class="form-floating mb-3">
+            <input asp-for="Consultationfee" class="form-control" placeholder="Consultation Fee" type="number" step="1" min="0" required />
+            <label asp-for="Consultationfee">Consultation Fee (US $)</label>
+            <span asp-validation-for="Consultationfee" class="text-danger"></span>
+        </div>
+
+        <div class="form-floating mb-3">
+            <select asp-for="Status" class="form-select">
+                <option value="">-- Select Status --</option>
+                <option value="Available">Available</option>
+                <option value="Unavailable">Unavailable</option>
+            </select>
+            <label asp-for="Status">Status</label>
+            <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary w-100">Save Profile</button>
+            <a asp-action="Index" asp-controller="Doctors" class="btn btn-secondary w-100">Back to Dashboard</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

@@ -1,0 +1,92 @@
+﻿@model MediCare.Models.User
+@{
+    ViewData["Title"] = "Edit Your Account Info";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg p-4 mx-auto" style="max-width: 900px;">
+        <h3 class="text-center mb-4">Edit Account</h3>
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Info"] != null)
+        {
+            <div class="alert alert-success">@TempData["Info"]</div>
+        }
+
+        <form asp-action="EditAccount" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="userid" value="@Model.Userid" />
+
+            <div class="row">
+                <!-- Left Column: Other Fields -->
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" value="@Model.Username" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" value="@Model.Email" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text" name="phone" class="form-control" value="@Model.Phone" />
+                    </div>
+                </div>
+
+                <!-- Right Column: Password Fields -->
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Old Password</label>
+                        <input type="password" name="oldPassword" class="form-control" />
+                        @Html.ValidationMessage("oldPassword", "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">New Password</label>
+                        <input type="password" name="newPassword" class="form-control" />
+                        @Html.ValidationMessage("newPassword", "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Confirm New Password</label>
+                        <input type="password" name="confirmPassword" class="form-control" />
+                        @Html.ValidationMessage("confirmPassword", "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+                <!-- Save Button -->
+                <button type="submit" class="btn btn-primary flex-fill me-2">Save Changes</button>
+
+                <!-- Back Button -->
+                @if (ViewBag.UserRole == "Admin")
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary flex-fill ms-2">Back to Admin Home Page</a>
+                }
+                else if (ViewBag.UserRole == "Doctor")
+                {
+                    <a asp-controller="Doctors" asp-action="Index" class="btn btn-secondary flex-fill ms-2">Back to Doctor Dashboard</a>
+                }
+                else if (ViewBag.UserRole == "Patient")
+                {
+                    <a asp-controller="Patients" asp-action="Index" class="btn btn-secondary flex-fill ms-2">Back to Patient Dashboard</a>
+                }
+                else
+                {
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary flex-fill ms-2">Back</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,131 @@
+﻿@model MediCare.Models.Payment
+
+@{
+    ViewData["Title"] = "Payment";
+    var appointment = ViewBag.Appointment as MediCare.Models.Appointment;
+}
+
+<div class="container mt-5">
+    <div class="card shadow-lg border-0 rounded-4 mx-auto" style="max-width: 600px;">
+        <div class="card-body p-4">
+            <h3 class="card-title text-center mb-4">Payment for Appointment</h3>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <hr />
+
+            @if (ViewBag.PaymentMessage != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @ViewBag.PaymentMessage
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <p><strong>Doctor:</strong> @(appointment?.Doctor?.Fullname ?? "N/A")</p>
+            <p><strong>Date:</strong> @(appointment?.Appointmentdate.ToString("yyyy-MM-dd") ?? "N/A")</p>
+            <p><strong>Time:</strong> @(appointment?.Appointmenttime ?? "N/A")</p>
+            <p><strong>Location:</strong> @(appointment?.Location ?? "N/A")</p>
+            <p><strong>Amount:</strong> $@Model.Amount</p>
+
+            <form asp-action="Payment" method="post" id="paymentForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Appointmentid" />
+                <input type="hidden" asp-for="Amount" />
+
+                <!-- Manual Payment (Cash) -->
+                <div class="d-grid gap-2 mt-3">
+                    <button type="submit" name="paymentType" value="Cash" class="btn btn-warning btn-lg rounded-pill">
+                        <i class="bi bi-cash-stack"></i> Manual Payment (Cash)
+                    </button>
+                </div>
+
+                <hr class="my-4" />
+
+                <!-- Card Payment (Online) -->
+                <h5>Card Payment (Online)</h5>
+                <div class="mb-3">
+                    <label class="form-label">Card Number</label>
+                    <input type="text" name="CardNumber" id="CardNumber" class="form-control" placeholder="1234 5678 9012 3456" />
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Expiry</label>
+                        <input type="text" name="Expiry" id="Expiry" class="form-control" placeholder="MM/YY" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">CVV</label>
+                        <input type="text" name="CVV" id="CVV" class="form-control" placeholder="123" />
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" name="paymentType" value="Card" class="btn btn-success btn-lg rounded-pill" id="payButton">
+                        <i class="bi bi-credit-card"></i> Pay with Card
+                    </button>
+                </div>
+            </form>
+
+            <script>
+                document.getElementById("payButton").addEventListener("click", function (event) {
+                    // Get input values
+                    const cardNumber = document.getElementById("CardNumber").value.trim();
+                    const expiry = document.getElementById("Expiry").value.trim();
+                    const cvv = document.getElementById("CVV").value.trim();
+
+                    // Simple validation
+                    if (cardNumber === "" || expiry === "" || cvv === "") {
+                        alert("Please fill in all card details (Card Number, Expiry, and CVV).");
+                        event.preventDefault();
+                        return;
+                    }
+
+                    // Optional pattern validation (basic)
+                    const cardPattern = /^\d{13,19}$/; // between 13-19 digits
+                    const expiryPattern = /^(0[1-9]|1[0-2])\/\d{2}$/; // MM/YY
+                    const cvvPattern = /^\d{3,4}$/;
+
+                    if (!cardPattern.test(cardNumber.replace(/\s/g, ""))) {
+                        alert("Invalid card number format.");
+                        event.preventDefault();
+                        return;
+                    }
+
+                    if (!expiryPattern.test(expiry)) {
+                        alert("Invalid expiry date format. Use MM/YY.");
+                        event.preventDefault();
+                        return;
+                    }
+
+                    if (!cvvPattern.test(cvv)) {
+                        alert("Invalid CVV format.");
+                        event.preventDefault();
+                        return;
+                    }
+
+                    // Confirmation message
+                    const confirmPayment = confirm("Once the payment is done, you cannot delete the appointment. Do you want to proceed?");
+                    if (!confirmPayment) {
+                        event.preventDefault(); // stop submission
+                    }
+                });
+            </script>
+        </div>
+    </div>
+</div>

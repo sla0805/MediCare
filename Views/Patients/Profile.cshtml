@@ -1,0 +1,162 @@
+﻿@model MediCare.Models.Patient
+
+@{
+    ViewData["Title"] = "Patient Profile";
+}
+
+<style>
+    .card {
+        background: #ffffffcc;
+        backdrop-filter: blur(10px);
+    }
+
+    input, select, textarea {
+        border-radius: 8px;
+    }
+
+    button.btn-primary {
+        background: linear-gradient(to right, #4e73df, #1cc88a);
+        border: none;
+    }
+
+    button.btn-outline-secondary {
+        border-radius: 8px;
+    }
+
+    .file-actions {
+        display: flex;
+        align-items: center;
+        margin-top: 5px;
+    }
+
+        .file-actions a {
+            margin-right: 10px;
+        }
+</style>
+
+<div class="container mt-5">
+    <div class="card shadow-lg p-4" style="max-width: 700px; margin:auto;">
+        <h2 class="mb-4 text-center">Add / Update Patient Profile</h2>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <form asp-action="Profile" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label>Full Name</label>
+                <input asp-for="Fullname" class="form-control" required />
+                <span asp-validation-for="Fullname" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label>Gender</label>
+                <select asp-for="Gender" class="form-select" required>
+                    <option value="">-- Select Gender --</option>
+                    <option value="Male" selected="@(Model.Gender == "Male")">Male</option>
+                    <option value="Female" selected="@(Model.Gender == "Female")">Female</option>
+                </select>
+                <span asp-validation-for="Gender" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label>Date of Birth</label>
+                <input asp-for="Dateofbirth" class="form-control" type="date" required />
+                <span asp-validation-for="Dateofbirth" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label>Address</label>
+                <input asp-for="Address" class="form-control" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label>Contact Number</label>
+                <input asp-for="Contactnumber" class="form-control" />
+                <span asp-validation-for="Contactnumber" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label>Medical History</label>
+                <textarea asp-for="Medicalhistory" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Medicalhistory" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label>Medical Documents (PDF file type only)</label>
+                <div class="input-group">
+                    <input type="text" class="form-control"
+                           value="@(Model.Medicaldocuments != null ? "File uploaded" : "")"
+                           placeholder="No file uploaded" readonly />
+
+                    <button type="button" class="btn btn-outline-secondary"
+                            onclick="document.getElementById('fileInput').click();"
+                    @(Model.Medicaldocuments != null ? "disabled" : "")>
+                        Upload
+                    </button>
+
+                    <input type="file" name="MedicalDocumentFile" id="fileInput" accept=".pdf" class="d-none"
+                           onchange="updateFileName(this);" />
+
+                    @if (Model.Medicaldocuments != null)
+                    {
+                        <a asp-action="DownloadMedicalDocument" asp-route-id="@Model.Patientid" class="btn btn-outline-primary ms-2">Download</a>
+                        <button type="submit" name="removeExistingFile" value="true" class="btn btn-outline-danger ms-2">X Remove</button>
+                        <div class="text-warning mt-1">You already uploaded a file. To upload a new one, remove the existing file first.</div>
+                    }
+                </div>
+                @if (TempData["Error"] != null)
+                {
+                    <span class="text-danger">@TempData["Error"]</span>
+                }
+            </div>
+
+            <script>
+                function updateFileName(input) {
+                    if (@(Model.Medicaldocuments != null ? "true" : "false")) {
+                        alert("You can only upload one file at a time. Remove the existing file first.");
+                        input.value = ""; // Clear selected file
+                        return;
+                    }
+                    const fileName = input.files.length > 0 ? input.files[0].name : '';
+                    input.closest('.input-group').querySelector('input[type=text]').value = fileName;
+                }
+            </script>
+
+
+            <script>
+                function updateFileName(input) {
+                    const fileName = input.files.length > 0 ? input.files[0].name : '';
+                    input.closest('.input-group').querySelector('input[type=text]').value = fileName;
+                }
+            </script>
+
+
+
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary w-100">Save Profile</button>
+                <a asp-action="Index" class="btn btn-outline-secondary w-100">Back to Home</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

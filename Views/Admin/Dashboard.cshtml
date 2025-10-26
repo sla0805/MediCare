@@ -1,0 +1,355 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        color: #f5f5f5;
+        background: #e6f0ea;
+    }
+
+    h2 {color: black;}
+    h4 {
+        color: #f5f5f5;
+    }
+
+    .chart-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .chart-container {
+        flex: 1 1 calc(50% - 20px);
+        min-width: 350px;
+        background: linear-gradient(135deg, #2b2b3f, #1a1a2a);
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.6);
+        color: #f5f5f5;
+    }
+
+    .filters {
+        margin-bottom: 15px;
+    }
+
+        .filters select {
+            padding: 5px 10px;
+            margin-right: 10px;
+            border-radius: 5px;
+            border: 1px solid #444;
+            background: #2b2b3f;
+            color: #f5f5f5;
+        }
+
+    canvas {
+        background: linear-gradient(135deg, #2b2b3f, #1a1a2a);
+        border-radius: 10px;
+    }
+</style>
+
+<h2>Key Metrics Overview</h2>
+<div class="mt-4">
+    <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left-circle me-1"></i> Back to Admin Home Page
+    </a>
+</div>
+<p></p>
+<p></p>
+<div class="chart-grid">
+    <!-- Feedback Chart (Pie) -->
+    <div class="chart-container">
+        <h4 style="text-align:center; margin-bottom:10px;">Feedback Statistics</h4>
+        <canvas id="feedbackChart" style="max-width:90%; max-height:200px;"></canvas>
+    </div>
+
+
+    <!-- Appointment Chart (Ring) -->
+    <div class="chart-container">
+        <h4 style="text-align:center; margin-bottom:10px;">Appointment Statistics</h4>
+        <div class="filters" style="text-align:center;">
+            <label>Location:</label>
+            <select id="apptFilterLocation">
+                <option value="">All</option>
+                <option>Main Center</option>
+                <option>Clinic A</option>
+                <option>Clinic B</option>
+                <option>Center 1</option>
+                <option>Center 2</option>
+            </select>
+            <label>Status:</label>
+            <select id="apptFilterStatus">
+                <option value="">All</option>
+                <option>Pending</option>
+                <option>Confirmed</option>
+                <option>Cancelled</option>
+                <option>Completed</option>
+            </select>
+        </div>
+        <canvas id="appointmentChart" style="max-width:90%; max-height:200px;"></canvas>
+    </div>
+
+
+
+    <!-- Doctor Chart -->
+    <div class="chart-container">
+        <h4>Doctor Statistics</h4>
+        <div class="filters">
+            <label>Specialty:</label>
+            <select id="filterSpecialty">
+                <option value="">All</option>
+                <option>Cardiology</option>
+                <option>Dermatology</option>
+                <option>ENT</option>
+                <option>General Medicine</option>
+                <option>Neurology</option>
+                <option>OB/GYN</option>
+                <option>Oncology</option>
+                <option>Orthopedics</option>
+                <option>Pediatrics</option>
+                <option>Physiotherapy</option>
+                <option>Psychiatry</option>
+                <option>Radiology/Imaging</option>
+            </select>
+            <label>Location:</label>
+            <select id="filterLocation">
+                <option value="">All</option>
+                <option>Main Center</option>
+                <option>Clinic A</option>
+                <option>Clinic B</option>
+                <option>Center 1</option>
+                <option>Center 2</option>
+            </select>
+            <label>Status:</label>
+            <select id="filterStatus">
+                <option value="">All</option>
+                <option>Available</option>
+                <option>Unavailable</option>
+            </select>
+        </div>
+        <canvas id="doctorChart"></canvas>
+    </div>
+
+    <!-- Patient Chart -->
+    <div class="chart-container">
+        <h4>Patient Statistics (by Gender)</h4>
+        <canvas id="patientChart"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // ------------------ JSON Data ------------------
+        const feedbackData = @Html.Raw(ViewBag.FeedbackDataJson ?? "[]");
+        const patientData = @Html.Raw(ViewBag.PatientDataJson ?? "[]");
+        const doctorDataOriginal = @Html.Raw(ViewBag.DoctorDataJson ?? "[]");
+        const appointmentDataOriginal = @Html.Raw(ViewBag.AppointmentDataJson ?? "[]");
+
+        // ------------------ Feedback Chart (Pie) ------------------
+        const feedbackCtx = document.getElementById('feedbackChart').getContext('2d');
+        new Chart(feedbackCtx, {
+            type: 'pie',
+            data: {
+                labels: feedbackData.map(f => f.Rating ? "Positive" : "Negative"),
+                datasets: [{
+                    label: 'Feedback Count',
+                    data: feedbackData.map(f => f.Count),
+                    backgroundColor: ['#00674F', '#f94449'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { color: '#FFFFF0', font: { size: 14 } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return context.label + ': ' + context.raw;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+
+
+        // ------------------ Patient Chart (Bar) ------------------
+        const patientGenderData = @Html.Raw(ViewBag.PatientGenderDataJson ?? "[]");
+        const patientAgeData = @Html.Raw(ViewBag.PatientAgeDataJson ?? "[]");
+        const patientGenderAgeData = @Html.Raw(ViewBag.PatientGenderAgeDataJson ?? "[]");
+
+        const patientCtx = document.getElementById('patientChart').getContext('2d');
+
+        // Dropdown for filter type
+        const patientFilter = document.createElement('select');
+        patientFilter.style.background = '#2b2b3f'; // Dark background same as doctor chart
+        patientFilter.style.color = '#f5f5f5';       // Light text
+        patientFilter.style.border = '1px solid #444';
+        patientFilter.style.borderRadius = '5px';
+        patientFilter.style.padding = '5px 10px';
+        patientFilter.style.marginBottom = '10px';
+
+        patientFilter.id = 'patientFilter';
+        patientFilter.innerHTML = `
+            <option value="gender">By Gender</option>
+            <option value="age">By Age Group</option>
+            <option value="both">By Gender & Age</option>
+        `;
+        document.getElementById('patientChart').parentElement.insertBefore(patientFilter, document.getElementById('patientChart'));
+
+        let patientChart = new Chart(patientCtx, {
+            type: 'bar',
+            data: { labels: [], datasets: [] },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: '#FFFFF0' } } },
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        ticks: { color: '#FFFFF0', precision: 0 },
+                        grid: { color: 'rgba(255,255,255,0.2)' }
+                    },
+                    x: { 
+                        ticks: { color: '#FFFFF0' },
+                        grid: { color: 'rgba(255,255,255,0.2)' }
+                    },
+                }
+            }
+        });
+
+        function updatePatientChart() {
+            const filterValue = document.getElementById('patientFilter').value;
+
+            if (filterValue === 'gender') {
+                patientChart.data.labels = patientGenderData.map(p => p.Gender);
+                patientChart.data.datasets = [{
+                    label: 'Patients by Gender',
+                    data: patientGenderData.map(p => p.Count),
+                    backgroundColor: ['#4e79a7', '#59a14f', '#9c755f', '#f28e2b'],
+                    borderRadius: 5
+                }];
+            } else if (filterValue === 'age') {
+                patientChart.data.labels = patientAgeData.map(p => p.AgeRange);
+                patientChart.data.datasets = [{
+                    label: 'Patients by Age Group',
+                    data: patientAgeData.map(p => p.Count),
+                    backgroundColor: ['#4e79a7', '#f28e2b', '#9c755f', '#59a14f', '#e15759', '#76b7b2'],
+                    borderRadius: 5
+                }];
+            } else if (filterValue === 'both') {
+                const ageGroups = [...new Set(patientGenderAgeData.map(p => p.AgeGroup))];
+                const genders = [...new Set(patientGenderAgeData.map(p => p.Gender))];
+
+                const datasets = genders.map((g, i) => ({
+                    label: g,
+                    data: ageGroups.map(a => {
+                        const item = patientGenderAgeData.find(p => p.Gender === g && p.AgeGroup === a);
+                        return item ? item.Count : 0;
+                    }),
+                    backgroundColor: ['#4e79a7', '#59a14f', '#9c755f', '#f28e2b'][i % 4],
+                    borderRadius: 5
+                }));
+
+                patientChart.data.labels = ageGroups;
+                patientChart.data.datasets = datasets;
+            }
+
+            patientChart.update();
+        }
+
+        document.getElementById('patientFilter').addEventListener('change', updatePatientChart);
+        updatePatientChart();
+
+
+        // ------------------ Doctor Chart (Bar) ------------------
+        const doctorCtx = document.getElementById('doctorChart').getContext('2d');
+        let doctorChart = new Chart(doctorCtx, {
+            type: 'bar',
+            data: { labels: [], datasets: [] },
+            options: {
+                responsive:true,
+                plugins: { legend: { labels: { color: '#FFFFF0' } } },
+                scales:{
+                    x: { 
+                        stacked: true, 
+                        ticks: { color: '#FFFFF0' },
+                        grid: { color: 'rgba(255,255,255,0.2)' }
+                    },
+                    y: { 
+                        stacked: true, 
+                        beginAtZero: true, 
+                        ticks: { color: '#FFFFF0', precision: 0 },
+                        grid: { color: 'rgba(255,255,255,0.2)' }
+                    }
+                }
+            }
+        });
+
+        function updateDoctorChart() {
+            const specialtyFilter = document.getElementById('filterSpecialty').value;
+            const locationFilter = document.getElementById('filterLocation').value;
+            const statusFilter = document.getElementById('filterStatus').value;
+
+            const filtered = doctorDataOriginal.filter(d =>
+                (specialtyFilter === "" || d.Specialty === specialtyFilter) &&
+                (locationFilter === "" || d.Location === locationFilter) &&
+                (statusFilter === "" || d.Status === statusFilter)
+            );
+
+            const specialties = [...new Set(filtered.map(d => d.Specialty))];
+            const statusTypes = ['Available','Unavailable'];
+            const datasets = statusTypes.map(status => ({
+                label: status,
+                data: specialties.map(s => filtered.filter(d => d.Specialty === s && d.Status === status).length),
+                backgroundColor: status === 'Available' ? '#28a745' : '#f94449'
+            }));
+
+            doctorChart.data.labels = specialties;
+            doctorChart.data.datasets = datasets;
+            doctorChart.update();
+        }
+
+        document.getElementById('filterSpecialty').addEventListener('change', updateDoctorChart);
+        document.getElementById('filterLocation').addEventListener('change', updateDoctorChart);
+        document.getElementById('filterStatus').addEventListener('change', updateDoctorChart);
+        updateDoctorChart();
+
+        // ------------------ Appointment Chart (Ring / Doughnut) ------------------
+        const apptCtx = document.getElementById('appointmentChart').getContext('2d');
+        let appointmentChart = new Chart(apptCtx, {
+            type:'doughnut',
+            data:{ labels:[], datasets:[{ data:[], backgroundColor: ['#ff9800','#4caf50','#f44336','#2196f3'] }] },
+            options: { responsive: true, plugins: { legend: { labels: { color: '#FFFFF0' } } } }
+        });
+
+        function updateAppointmentChart() {
+            const locationFilter = document.getElementById('apptFilterLocation').value;
+            const statusFilter = document.getElementById('apptFilterStatus').value;
+
+            const filtered = appointmentDataOriginal.filter(a =>
+                (locationFilter === "" || a.Location === locationFilter) &&
+                (statusFilter === "" || a.Status === statusFilter)
+            );
+
+            // Count by Status
+            const statusTypes = ['Pending','Confirmed','Cancelled','Completed'];
+            const counts = statusTypes.map(status => filtered.filter(a => a.Status === status).length);
+
+            appointmentChart.data.labels = statusTypes;
+            appointmentChart.data.datasets[0].data = counts;
+            appointmentChart.update();
+        }
+
+        document.getElementById('apptFilterLocation').addEventListener('change', updateAppointmentChart);
+        document.getElementById('apptFilterStatus').addEventListener('change', updateAppointmentChart);
+        updateAppointmentChart();
+    </script>
+}

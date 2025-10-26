@@ -1,0 +1,167 @@
+﻿@model MediCare.Models.AppointmentCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Appointment";
+
+    // Display appointment time in 24-hour format
+    DateTime parsedTime;
+    string displayTime = DateTime.TryParse(Model.Appointmenttime, out parsedTime)
+        ? parsedTime.ToString("HH:mm")
+        : Model.Appointmenttime;
+
+    // Convert allowed day to weekday index for flatpickr
+    var allowedDay = ViewBag.AllowedDay?.ToString() ?? "Monday";
+    var days = new Dictionary<string, int> {
+        {"Sunday",0},{"Monday",1},{"Tuesday",2},{"Wednesday",3},{"Thursday",4},{"Friday",5},{"Saturday",6}
+    };
+    var allowedWeekdayIndex = days.ContainsKey(allowedDay) ? days[allowedDay] : 1;
+}
+
+<link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<div class="container mt-5">
+
+    <!-- Success Alert -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3 shadow-lg" style="z-index:1050; max-width:500px;" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Display Model Errors -->
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="card shadow-lg border-0 rounded-4 mx-auto" style="max-width: 600px;">
+        <div class="card-body p-4">
+            <h3 class="card-title text-center mb-4">Book Appointment</h3>
+            <hr />
+
+            <form asp-action="CreateAppointment" method="post" class="needs-validation" novalidate id="appointmentForm">
+                @Html.AntiForgeryToken()
+
+                <!-- Doctor Name (readonly) -->
+                <div class="mb-3">
+                    <label class="form-label">Doctor Name</label>
+                    <input type="text" class="form-control" value="@ViewBag.DoctorName" readonly />
+                </div>
+
+                <!-- Appointment Date -->
+                <div class="mb-3">
+                    <label class="form-label">Appointment Date</label>
+                   
+                    <input asp-for="Appointmentdate" type="text" id="appointmentDate" class="form-control" required />
+                    <span asp-validation-for="Appointmentdate" class="text-danger"></span>
+                </div>
+
+                <!-- Appointment Time -->
+                <div class="mb-3">
+                    <label class="form-label">Appointment Time</label>
+                    
+                    <input type="text" class="form-control" value="@displayTime" readonly />
+                    <input type="hidden" asp-for="Appointmenttime" />
+                    <span asp-validation-for="Appointmenttime" class="text-danger"></span>
+                </div>
+
+                <!-- Location (readonly) -->
+                <div class="mb-3">
+                    <label asp-for="Location" class="form-label"></label>
+                    <input asp-for="Location" class="form-control" readonly />
+                    <span asp-validation-for="Location" class="text-danger"></span>
+                </div>
+
+                <!-- Status (readonly) -->
+                <div class="mb-3">
+                    <label asp-for="Status" class="form-label"></label>
+                    <input asp-for="Status" class="form-control" readonly />
+                </div>
+
+                <!-- Hidden Fields -->
+                <input type="hidden" asp-for="Doctorid" />
+
+                <div class="text-center mt-4">
+                    <button type="button" class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#confirmModal">
+                        Confirm Booking
+                    </button>
+                    <a asp-action="DoctorsList" class="btn btn-secondary btn-lg ms-2">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<style>
+    /* Make all modal text black */
+    #confirmModal .modal-content {
+        color: #000; /* black */
+    }
+</style>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmModalLabel">Confirm Appointment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to book this appointment?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="modalConfirmBtn">Yes, Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Flatpickr with allowed weekday only
+        flatpickr("#appointmentDate", {
+            minDate: "today",
+            dateFormat: "Y-m-d",
+            disable: [
+                function (date) {
+                    return date.getDay() !== @allowedWeekdayIndex;
+                }
+            ]
+        });
+
+        // Bootstrap validation
+        (() => {
+            'use strict';
+            const forms = document.querySelectorAll('.needs-validation');
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        })();
+
+        // Submit form when clicking confirm in modal
+        document.getElementById('modalConfirmBtn').addEventListener('click', function () {
+            document.getElementById('appointmentForm').submit();
+        });
+    </script>
+}

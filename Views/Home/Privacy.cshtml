@@ -1,0 +1,117 @@
+﻿@{
+    ViewData["Title"] = "Privacy Policy";
+}
+
+<style>
+    /* Custom Green Colors - Ensure these match your layout's theme */
+    :root {
+        --dark-green: #1b4332;
+        --primary-alt: #2d6a4f;
+        --light-background: #e6f0ea;
+        --text-color-dark: #333333;
+    }
+
+    /* General Text & Background Overrides */
+    body {
+        background-color: var(--light-background);
+        color: var(--text-color-dark);
+    }
+
+    /* Theme colors for headings and accents */
+    .text-dark-green {
+        color: var(--dark-green) !important;
+    }
+
+    .text-primary-alt {
+        color: var(--primary-alt) !important;
+    }
+
+    /* Card Styling */
+    .card {
+        border-radius: 15px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        background-color: #fff;
+    }
+
+    /* Policy section heading style */
+    .policy-section-title {
+        color: var(--primary-alt);
+        border-bottom: 2px solid var(--light-background);
+        padding-bottom: 5px;
+        margin-top: 25px;
+    }
+
+    /* Highlight box for HIPAA */
+    .hipaa-alert {
+        background-color: #d4edda; /* Light green background */
+        border-left: 5px solid var(--primary-alt);
+        color: #155724; /* Darker text for readability */
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+</style>
+<div class="container py-5">
+    <h1 class="text-center display-4 mb-5 text-dark-green fw-bold">Our Commitment to Your Privacy</h1>
+
+    <div class="card p-5 shadow-lg border-0">
+
+        <p class="lead text-primary-alt fw-bold">
+            At MediCare, we are deeply committed to protecting the confidentiality and security of your protected health information (PHI). This policy details our practices regarding your data.
+        </p>
+
+        <hr class="my-4">
+
+        <h2 class="policy-section-title fw-bold">HIPAA Compliance and Your Rights</h2>
+
+        <div class="hipaa-alert">
+            <h5 class="fw-bold mb-2">We Operate Under HIPAA Standards</h5>
+            <p class="mb-0">
+                As a provider of healthcare-related services, we adhere strictly to the **Health Insurance Portability and Accountability Act (HIPAA)**, which mandates the protection and confidential handling of PHI.
+            </p>
+        </div>
+
+        <h4 class="text-dark-green fw-semibold mt-4">Your HIPAA Data Protection Rights:</h4>
+        <ul class="list-unstyled">
+            <li class="mb-2"><i class="bi bi-file-earmark-lock-fill me-2 text-primary-alt"></i> **Right to Access:** You have the right to inspect and obtain a copy of your PHI.</li>
+            <li class="mb-2"><i class="bi bi-pencil-square me-2 text-primary-alt"></i> **Right to Amend:** You may request an amendment of your PHI if you feel it is incorrect or incomplete.</li>
+            <li class="mb-2"><i class="bi bi-x-octagon-fill me-2 text-primary-alt"></i> **Right to Request Restrictions:** You can ask us to restrict the uses or disclosures of your PHI.</li>
+            <li class="mb-2"><i class="bi bi-bell-fill me-2 text-primary-alt"></i> **Right to Accounting of Disclosures:** You have the right to receive a list of certain disclosures of your PHI we have made.</li>
+            <li class="mb-2"><i class="bi bi-chat-left-dots-fill me-2 text-primary-alt"></i> **Right to Confidential Communications:** You have the right to request that we communicate with you about medical matters in a certain way or at a certain location.</li>
+        </ul>
+
+        <hr class="my-4">
+
+        <h2 class="policy-section-title fw-bold">Information We Collect</h2>
+        <p>
+            We collect information necessary to provide, maintain, and improve our services, including:
+        </p>
+        <ul>
+            <li>**Personal Identifiers:** Name, email address, phone number, and IP address.</li>
+            <li>**Health Information (PHI):** Medical records, appointments, and treatment history (all strictly protected under HIPAA).</li>
+            <li>**Technical Data:** Usage statistics, browser type, and interaction data to enhance user experience.</li>
+        </ul>
+
+        <hr class="my-4">
+
+        <h2 class="policy-section-title fw-bold">Security and Data Protection</h2>
+        <p>
+            Your data security is managed through advanced measures, including:
+        </p>
+        <ul class="list-unstyled">
+            <li class="mb-2"><i class="bi bi-shield-lock-fill me-2 text-primary-alt"></i> **Encryption:** All data, both in transit and at rest, is secured using industry-standard encryption protocols (e.g., TLS/SSL).</li>
+            <li class="mb-2"><i class="bi bi-person-lines-fill me-2 text-primary-alt"></i> **Restricted Access:** Access to PHI is limited to authorized personnel only, strictly based on the "minimum necessary" principle required by HIPAA.</li>
+            <li class="mb-2"><i class="bi bi-server me-2 text-primary-alt"></i> **Secure Hosting:** Data is stored in secure, certified data centers that meet stringent compliance requirements.</li>
+        </ul>
+
+        <hr class="my-4">
+
+        <h2 class="policy-section-title fw-bold">Contact Our Privacy Officer</h2>
+        <p>
+            If you have any questions or concerns regarding our Privacy Policy or your HIPAA rights, please contact us:
+        </p>
+        <p class="ms-3">
+            <i class="bi bi-envelope-fill me-2 text-dark-green"></i> **Email:** <a href="mailto:privacy@medicare.com" class="text-decoration-none text-dark-green fw-bold">privacy@medicare.com</a>
+        </p>
+    </div>
+</div>

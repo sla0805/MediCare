@@ -1,0 +1,192 @@
+﻿@model List<MediCare.Models.Doctor>
+@{
+    ViewData["Title"] = "Doctors List";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+    .doctor-card {
+        width: 320px;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin: 1rem;
+        background: #ffffffcc;
+        backdrop-filter: blur(5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        display: inline-block;
+        vertical-align: top;
+        transition: transform 0.3s;
+    }
+
+    .doctor-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .doctor-card h5 { font-weight: 600; margin-bottom: 0.5rem; }
+    .doctor-card p { font-size: 0.9rem; margin: 0.2rem 0; color: #555; }
+
+    .schedule-mini-card {
+        display: inline-block;
+        width: 140px;
+        border-radius: 0.8rem;
+        background: #ffffffcc;
+        backdrop-filter: blur(4px);
+        box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        margin: 0.3rem;
+        padding: 0.5rem;
+        font-size: 0.8rem;
+        text-align: center;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .schedule-mini-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    .schedule-mini-card p { margin: 2px 0; }
+
+    .btn-appointment {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        margin-top: 0.3rem;
+        background-color: #4a4a4a; /* dark grey background */
+        color: #ffffff; /* white text */
+        border: none; /* remove default border */
+        border-radius: 4px; /* optional rounded corners */
+        transition: background 0.3s;
+    }
+
+        .btn-appointment:hover {
+            background-color: #00008B; /* slightly darker on hover */
+        }
+
+
+    .search-form .form-control, .search-form .form-select {
+        height: 36px;
+        font-size: 0.85rem;
+    }
+
+    .btn-clear {
+        border: none;
+        background: transparent;
+        font-size: 1.2rem;
+        cursor: pointer;
+        color: #555;
+    }
+
+    .btn-clear:hover { color: #000; }
+</style>
+
+<div class="container mt-4">
+    <h2 style="color: black;"> Doctors</h2>
+
+    <!-- Search form -->
+    <form method="get" class="mb-3 row g-2 search-form">
+        <div class="col-md-2 position-relative">
+            <input type="text" name="searchName" value="@ViewBag.SearchName" class="form-control" placeholder="Name" />
+            @if(!string.IsNullOrEmpty(ViewBag.SearchName)) {
+                <button type="submit" name="clearName" value="true" class="btn-clear position-absolute top-0 end-0 me-1 mt-1">&times;</button>
+            }
+        </div>
+
+        <div class="col-md-2">
+            <select name="searchSpecialty" class="form-select">
+                <option value="">Specialty</option>
+                @foreach(var spec in ViewBag.SpecialtyList as List<string>)
+                {
+                    <option value="@spec" selected="@(ViewBag.SearchSpecialty == spec)"> @spec </option>
+
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="searchLocation" class="form-select">
+                <option value="">Location</option>
+                @foreach(var loc in ViewBag.LocationList as List<string>)
+                {
+                    <option value="@loc" selected="@(ViewBag.SearchLocation == loc)"> @loc </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-1">
+            <select name="searchDay" class="form-select">
+                <option value="">Day</option>
+                @foreach(var day in ViewBag.DayList as List<string>)
+                {
+                    <option value="@day" selected="@(ViewBag.SearchDay == day)"> @day </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-1">
+            <input type="time" name="searchStart" value="@ViewBag.SearchStart" class="form-control" placeholder="Start" />
+        </div>
+
+        <div class="col-md-1">
+            <input type="time" name="searchEnd" value="@ViewBag.SearchEnd" class="form-control" placeholder="End" />
+        </div>
+
+        <div class="col-md-1 d-flex gap-1">
+            <button class="btn btn-primary w-100">Search</button>
+            <a href="@Url.Action("DoctorsList","Patients")" class="btn btn-secondary" title="Clear All">&times;</a>
+        </div>
+    </form>
+
+    <!-- Doctor cards -->
+    <div>
+        @foreach (var doctor in Model)
+        {
+            <div class="doctor-card">
+                <h5 style="color: black;">Dr. @doctor.Fullname</h5>
+                <p>@doctor.Briefprofile</p>
+                <p><strong>Specialty:</strong> @doctor.Specialty</p>
+                <p><strong>Fee:</strong> $@doctor.Consultationfee</p>
+                <p><strong>Location:</strong> @doctor.Location</p>
+                <p><strong>Status:</strong> @doctor.Status</p>
+
+                <!-- Schedule mini cards -->
+                <div>
+                    @foreach (var schedule in doctor.Doctorschedules)
+                    {
+                        <div class="schedule-mini-card">
+                            <p><strong>@schedule.Dayofweek</strong></p>
+                            <p>@schedule.Starttime - @schedule.Endtime</p>
+                            <p>@(schedule.Isactive ? "Active" : "Inactive")</p>
+                            @if (schedule.Isactive)
+                            {
+                                var currentPatient = ViewBag.CurrentPatient as MediCare.Models.Patient;
+                                if (currentPatient == null)
+                                {
+                                    <!-- Show disabled button with alert on click -->
+                                    <button class="btn btn-secondary btn-appointment"
+                                            onclick="alert('Please register your patient profile before booking an appointment.'); window.location='@Url.Action("Profile","Patients")';">
+                                        Book
+                                    </button>
+                                }
+                                else
+                                {
+                                    <a asp-action="CreateAppointment"
+                                       asp-route-doctorId="@doctor.Doctorid"
+                                       asp-route-scheduleId="@schedule.Scheduleid"
+                                       class="btn btn-success btn-appointment">
+                                        Book
+                                    </a>
+                                }
+                            }
+
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+    <div class="text-center mt-4">
+        <a asp-action="Index" asp-controller="Patients" class="btn btn-secondary btn-lg">
+            <i class="bi bi-arrow-left-circle"></i> Back to Dashboard
+        </a>
+    </div>
+</div>

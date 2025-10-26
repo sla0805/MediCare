@@ -1,0 +1,33 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewData["Title"] = "Appointments";
+}
+
+<div class="container mt-5">
+    <h2>Appointments</h2>
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Doctor</th>
+                <th>Patient</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Location</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var appt in Model)
+            {
+                <tr>
+                    <td>@appt.Doctorname</td>
+                    <td>@appt.Patientname</td>
+                    <td>@appt.Appointmentdate?.ToString("yyyy-MM-dd")</td>
+                    <td>@appt.Appointmenttime</td>
+                    <td>@appt.Location</td>
+                    <td>@appt.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

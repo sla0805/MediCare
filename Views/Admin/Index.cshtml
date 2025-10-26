@@ -1,0 +1,142 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<style>
+    body {
+        background-color: #e6f0ea; 
+        color: #000;
+    }
+
+    /* Card container for tiles */
+    .dashboard-cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2rem;
+        margin-top: 2rem;
+        justify-content: center;
+    }
+
+    .dashboard-card {
+        width: 280px;
+        max-width: 380px;
+        min-height: 160px;
+        border-radius: 1rem;
+        text-align: center;
+        padding: 1.5rem;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        background: #ffffffcc;
+        backdrop-filter: blur(8px);
+        transition: transform 0.3s, box-shadow 0.3s;
+        color: #000; /* Main text font color black */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .dashboard-card i {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: #1cc88a; /* Icon color */
+        }
+
+        .dashboard-card h5 {
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .dashboard-card h7 {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .dashboard-card p {
+            font-size: 0.9rem;
+            color: #000;
+        }
+
+        /* Button inside the card */
+        .dashboard-card a {
+            display: inline-block;
+            margin-top: 0.8rem;
+            text-decoration: none;
+            color: #1cc88a;
+            font-weight: 500;
+            border: 2px solid #1cc88a;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+            .dashboard-card a:hover {
+                text-decoration: none;
+                background-color: #1cc88a;
+                color: #fff;
+            }
+</style>
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4" style="color:black;">Admin Home Page</h2>
+    <!-- Floating Edit Account with Label -->
+    <div class="position-fixed d-flex align-items-center shadow-lg p-2 rounded"
+         style="top: 6rem; right: 20%; z-index: 1100; background-color: #1cc88a; cursor: pointer;">
+        <a asp-controller="Account" asp-action="EditAccount" class="d-flex align-items-center text-white text-decoration-none">
+            <i class="bi bi-pencil-square me-2" style="font-size: 1.3rem;"></i>
+            <span style="font-weight: 500;">Your Account</span>
+        </a>
+    </div>
+
+    <script>
+        // Enable Bootstrap tooltip if needed
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    </script>
+
+    <!-- First row: Doctors & Patients -->
+    <div class="d-flex justify-content-center gap-5 mb-4">
+        <!-- gap controls spacing -->
+        <div class="dashboard-card">
+            <i class="bi bi-person-badge"></i>
+            <h5>Doctors Info & Schedule</h5>
+            <h7>Total: @ViewBag.TotalDoctors</h7>
+            <p>View all doctors, manage their schedules, and update availability.</p>
+            <a asp-action="DoctorList">Go</a>
+        </div>
+
+        <div class="dashboard-card">
+            <i class="bi bi-people"></i>
+            <h5>Patients</h5>
+            <h7>Total: @ViewBag.TotalPatients</h7>
+            <p>Manage patient info and medical records.</p>
+            <a asp-action="PatientsList">Go</a>
+        </div>
+    </div>
+
+    <!-- Second row: Appointments & Statistics -->
+    <div class="d-flex justify-content-center gap-5 mb-4">
+        <div class="dashboard-card">
+            <i class="bi bi-calendar-check"></i>
+            <h5>Appointments</h5>
+            <h7>Total: @ViewBag.TotalAppointments</h7>
+            <p>View, schedule, or cancel appointments.</p>
+            <a asp-action="AppointmentsList">Go</a>
+        </div>
+
+        <div class="dashboard-card">
+            <i class="bi bi-bar-chart-line"></i>
+            <h5>Statistics Dashboard</h5>
+            <p>View overall system metrics, charts, and performance indicators.</p>
+            <a asp-action="Dashboard">Go</a>
+        </div>
+    </div>
+</div>

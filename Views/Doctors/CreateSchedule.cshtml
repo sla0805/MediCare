@@ -1,0 +1,89 @@
+﻿@model MediCare.Models.Doctorschedule
+
+@{
+    ViewData["Title"] = "Add New Schedule";
+}
+
+<style>
+    .form-card {
+        max-width: 500px;
+        margin: 2rem auto;
+        padding: 2rem;
+        border-radius: 1rem;
+        background: #ffffffcc;
+        backdrop-filter: blur(8px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        color: #000; /* Makes general text black */
+    }
+
+        /* Make labels, select options, and input text black */
+        .form-card label,
+        .form-card select,
+        .form-card input,
+        .form-card .form-check-label,
+        .form-card option {
+            color: #000;
+        }
+
+    .btn-custom {
+        border-radius: 50px;
+        padding: 0.5rem 1.5rem;
+        color: #fff; /* Text in buttons white */
+    }
+</style>
+
+
+<div class="form-card">
+    <h3 class="mb-4">Add New Schedule</h3>
+
+    <form asp-action="CreateSchedule" method="post">
+        @Html.AntiForgeryToken()
+        @* Display general errors here *@
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+
+        <div class="mb-3">
+            <label class="form-label">Day of Week</label>
+            <select asp-for="Dayofweek" class="form-select">
+                <option value="">-- Select Day --</option>
+                <option>Monday</option>
+                <option>Tuesday</option>
+                <option>Wednesday</option>
+                <option>Thursday</option>
+                <option>Friday</option>
+                <option>Saturday</option>
+                <option>Sunday</option>
+            </select>
+            <span asp-validation-for="Dayofweek" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label>Start Time</label>
+            <input asp-for="Starttime" class="form-control" type="time" required />
+            <span asp-validation-for="Starttime" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label>End Time</label>
+            <input asp-for="Endtime" class="form-control" type="time" required />
+            <span asp-validation-for="Endtime" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="Isactive" class="form-check-input"/>
+            <label class="form-check-label">Active</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-custom">Save Schedule</button>
+        <a asp-action="Schedules" class="btn btn-secondary btn-custom ms-2">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

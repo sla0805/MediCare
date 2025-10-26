@@ -1,0 +1,62 @@
+﻿@model IEnumerable<MediCare.Models.Patient>
+@{
+    ViewData["Title"] = "Patients List";
+}
+
+<div class="container mt-5">
+    <h2 style="color: black;">Patient List</h2>
+    <p> </p>
+
+    <!-- Search Form -->
+    <form method="get" asp-action="PatientsList" class="row g-3 mb-3">
+        <div class="col-md-4">
+            <input type="text" name="searchTerm" class="form-control" placeholder="Search by Name, Gender, Contact, or Address"
+                   value="@(ViewBag.SearchTerm ?? "")" />
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+        <div class="col-md-2 d-grid">
+            <a href="@Url.Action("PatientsList")" class="btn btn-secondary" style="background-color: grey; border-color: grey;">Clear</a>
+        </div>
+    </form>
+
+    <!-- Download CSV Button -->
+    <div class="mb-3">
+        <a asp-action="DownloadPatientsCsv"
+           asp-route-searchTerm="@(ViewBag.SearchTerm ?? "")"
+           class="btn btn-dark" style="background-color: #0d3b66; border-color: #0d3b66;">
+            Download CSV
+        </a>
+    </div>
+
+    <!-- Patients Table -->
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Full Name</th>
+                <th>Date of Birth</th>
+                <th>Gender</th>
+                <th>Contact</th>
+                <th>Address</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var patient in Model)
+            {
+                <tr>
+                    <td>@patient.Fullname</td>
+                    <td>@patient.Dateofbirth?.ToString("yyyy-MM-dd")</td>
+                    <td>@patient.Gender</td>
+                    <td>@patient.Contactnumber</td>
+                    <td>@patient.Address</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<div class="mt-4">
+    <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left-circle me-1"></i> Back to Admin Dashboard
+    </a>
+</div>
